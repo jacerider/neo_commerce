@@ -10,6 +10,7 @@ use Drupal\Component\Utility\NestedArray;
 use Drupal\Core\Ajax\AjaxResponse;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\neo_commerce\Checkout\CheckoutFormErrors;
 use Drupal\neo_commerce\Checkout\CheckoutPage;
 use Drupal\neo_commerce\Checkout\CheckoutResponseBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -53,6 +54,17 @@ class SinglePage extends CheckoutFlowWithPanesBase {
    * Replacing the pane would throw away the card the shopper typed.
    */
   public const KEEP_PANES = ['stripe_review'];
+
+  /**
+   * Whether the card form passed its own check before the save.
+   *
+   * Set by the Stripe handover just before it presses save: "1" when the
+   * card details are complete, "0" when Stripe found a problem with them.
+   * Empty on any other submit. Panes that do something irreversible on
+   * save (a gift card charge) read it so they wait until the card
+   * payment can actually follow.
+   */
+  public const PAYMENT_READY = 'neo_checkout_payment_ready';
 
   /**
    * The checkout response builder.
@@ -173,19 +185,28 @@ class SinglePage extends CheckoutFlowWithPanesBase {
     }
 
     $form['#attributes']['data-neo-checkout'] = '';
+    $form['#pre_render'][] = [CheckoutFormErrors::class, 'preRender'];
     // The server checks every field and answers with inline messages and a
     // summary. The browser's own bubbles would stop the submit before the
     // card form is checked, and show one problem at a time.
     $form['#attributes']['novalidate'] = 'novalidate';
     $form['#attached']['library'][] = 'neo_commerce/checkout';
 
-    // Where a pane's ajax writes its messages (an invalid coupon, say).
+    // Where a pane's ajax writes its messages (an invalid coupon, say). On
+    // a full page load it carries whatever the last submit left for the
+    // shopper (a gift card applied), since this page prints no messages
+    // region of its own. Errors are not among them: CheckoutFormErrors
+    // shows those beside their fields and in the summary instead.
     $form['neo_messages'] = [
       '#type' => 'container',
       '#weight' => -1001,
       '#attributes' => [
         'id' => 'neo-checkout-messages',
         'aria-live' => 'polite',
+      ],
+      'status' => [
+        '#type' => 'status_messages',
+        '#include_fallback' => FALSE,
       ],
     ];
     // Says the new total out loud when a change on the page updates it.
@@ -217,6 +238,11 @@ class SinglePage extends CheckoutFlowWithPanesBase {
     if (isset($form['actions']['next'])) {
       $form['actions']['next']['#attributes']['data-neo-checkout-place'] = '';
     }
+    $form[self::PAYMENT_READY] = [
+      '#type' => 'hidden',
+      '#default_value' => '',
+      '#attributes' => ['data-neo-checkout-payment-ready' => ''],
+    ];
     $form['actions'][self::SAVE_BUTTON] = [
       '#type' => 'submit',
       '#value' => $this->t('Save'),

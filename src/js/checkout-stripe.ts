@@ -106,7 +106,19 @@ const onSubmit = async (event: SubmitEvent): Promise<void> => {
     // Both checks run even when the first fails, so the shopper sees
     // every problem on the page at once, card and fields together.
     const checked = elements ? await elements.submit() : {};
+    // Tells the server whether the card can follow, so nothing
+    // irreversible (a gift card charge) happens on a save that is about to
+    // fail on the card.
+    const ready = form.querySelector<HTMLInputElement>(
+      '[data-neo-checkout-payment-ready]',
+    );
+    if (ready) {
+      ready.value = checked.error ? '0' : '1';
+    }
     const saved = await api.save(form);
+    if (ready) {
+      ready.value = '';
+    }
     if (checked.error || !saved.valid) {
       fail(checked.error?.message);
       return;

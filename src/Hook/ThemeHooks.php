@@ -29,7 +29,16 @@ class ThemeHooks {
   #[Hook('preprocess_form_element')]
   public function preprocessFormElement(array &$variables): void {
     $errorId = $variables['element'][AjaxFormErrors::ELEMENT_ERROR_ID] ?? NULL;
-    if (!$errorId || empty($variables['errors'])) {
+    if (!$errorId) {
+      return;
+    }
+    // Core prints no inline message unless inline_form_errors is on, and
+    // this site does not run it. A form wired by AjaxFormErrors wants its
+    // messages inline regardless, so take them from the element.
+    if (empty($variables['errors'])) {
+      $variables['errors'] = $variables['element']['#errors'] ?? NULL;
+    }
+    if (empty($variables['errors'])) {
       return;
     }
     $variables['errors'] = [

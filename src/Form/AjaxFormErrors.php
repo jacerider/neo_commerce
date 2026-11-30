@@ -90,6 +90,34 @@ final class AjaxFormErrors {
   }
 
   /**
+   * Collects the errors core left on a form's elements.
+   *
+   * After validation, core's form error handler copies each error from
+   * form_state onto the element it belongs to as #errors. At render time
+   * that is the only record left, so a full page render reads them back
+   * from there to build what the ajax response builds from form_state.
+   *
+   * @param array $element
+   *   The form or element to walk.
+   *
+   * @return array<string, string|\Drupal\Component\Render\MarkupInterface>
+   *   Errors keyed by the element's #parents joined with '][', the same
+   *   key FormStateInterface::getErrors() uses.
+   */
+  public static function collect(array $element): array {
+    $errors = [];
+    if (!empty($element['#errors']) && !empty($element['#parents'])) {
+      $errors[implode('][', $element['#parents'])] = $element['#errors'];
+    }
+    foreach (Element::children($element) as $key) {
+      if (is_array($element[$key])) {
+        $errors += self::collect($element[$key]);
+      }
+    }
+    return $errors;
+  }
+
+  /**
    * Builds the error summary shown above the form.
    *
    * @param array<string, string|\Drupal\Component\Render\MarkupInterface> $errors
