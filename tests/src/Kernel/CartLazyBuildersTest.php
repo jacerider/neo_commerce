@@ -94,6 +94,9 @@ class CartLazyBuildersTest extends CartKernelTestBase {
       ->set('cart_display', 'badge')
       ->set('cart_badge_empty', TRUE)
       ->save();
+    // The settings repository reads its config once, when it is built, and
+    // setUp() already built it: drop it so the builder sees the new values.
+    $this->container->get('kernel')->resetContainer();
     $build = $this->container->get('neo_commerce.cart_lazy_builders')->cartBlock();
 
     $this->assertTrue($build['#props']['show_label']);
