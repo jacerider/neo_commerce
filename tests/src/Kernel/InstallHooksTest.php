@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\neo_commerce\Kernel;
 
+use Composer\Semver\Semver;
 use Drupal\Component\Serialization\Json;
 use Drupal\Component\Serialization\Yaml;
 use Drupal\neo_alchemist\ThemeComponentInstaller;
@@ -209,11 +210,14 @@ class InstallHooksTest extends CartKernelTestBase {
    */
   public function testRequiresTheAlchemistCarryingTheClaim(): void {
     $composer = Json::decode($this->moduleFile('composer.json'));
+    $constraint = $composer['require']['jacerider/neo_alchemist'];
 
-    $this->assertSame(
-      '^2.2',
-      $composer['require']['jacerider/neo_alchemist']
-    );
+    // The seams arrived in 2.2: anything older is refused. The constraint is
+    // widened for each major that still carries them, so it is checked by
+    // what it allows rather than spelled out.
+    $this->assertFalse(Semver::satisfies('2.1.9', $constraint), $constraint);
+    $this->assertTrue(Semver::satisfies('2.2.0', $constraint), $constraint);
+    $this->assertTrue(Semver::satisfies('3.0.0', $constraint), $constraint);
   }
 
   /**
