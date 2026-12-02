@@ -21,8 +21,6 @@
   @apply outline-2 outline-offset-2 outline-alert-500;
 }
 
-/* No text-base here: in Neo that is a colour token, not a font size, and it
-   would repaint the heading in the base colour instead of the alert one. */
 .form-error-summary__title {
   @apply mb-2 font-semibold;
 }
