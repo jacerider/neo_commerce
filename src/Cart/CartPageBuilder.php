@@ -77,6 +77,49 @@ class CartPageBuilder {
   }
 
   /**
+   * Whether carts are laid out by the cart page components.
+   *
+   * The other layout is Drupal Commerce's default: the cart form view as the
+   * site's theme renders it, its order total and buttons, and the
+   * commerce_cart_empty_page template. The cart form is still ajax, and its
+   * buttons are still relabelled, in either layout.
+   *
+   * @return bool
+   *   TRUE for the components, FALSE for Commerce's layout.
+   */
+  public function usesComponents(): bool {
+    return $this->settings->getActive()->getValue('cart_layout') !== 'commerce';
+  }
+
+  /**
+   * Builds /cart as Commerce does: every cart's form, or its empty page.
+   *
+   * Commerce's CartController::cartPage(), with each cart built by cart()
+   * so the order type's cart form view is honoured the same way.
+   *
+   * @param \Drupal\commerce_order\Entity\OrderInterface[] $carts
+   *   The non-empty carts, keyed by order id.
+   *
+   * @return array
+   *   A render array.
+   */
+  public function commercePage(array $carts): array {
+    $cacheability = (new CacheableMetadata())
+      ->addCacheContexts(['user', 'session'])
+      ->addCacheTags(['config:neo_commerce.settings']);
+    $build = [];
+    foreach ($carts as $id => $cart) {
+      $build[$id] = $this->cart($cart);
+      $cacheability->addCacheableDependency($cart);
+    }
+    if ($build === []) {
+      $build['empty'] = ['#theme' => 'commerce_cart_empty_page'];
+    }
+    $cacheability->applyTo($build);
+    return $build;
+  }
+
+  /**
    * Returns the current shopper's carts that hold something.
    *
    * @return \Drupal\commerce_order\Entity\OrderInterface[]
@@ -125,8 +168,8 @@ class CartPageBuilder {
       '#arguments' => [$order->id()],
       '#embed' => TRUE,
     ];
-    (new CacheableMetadata())
-      ->addCacheableDependency($order)
+    // The settings choose the layout the cart form alter renders.
+    $this->baseCacheability($order)
       ->addCacheContexts(['user', 'session'])
       ->applyTo($build);
     return $build;
@@ -299,10 +342,16 @@ class CartPageBuilder {
    *   Whether to build the compact layout, for the cart modal.
    *
    * @return array
-   *   The cart page component, in its empty state.
+   *   The cart page component, in its empty state, or Commerce's empty cart
+   *   page when the cart is laid out by Commerce.
    */
   public function buildEmpty(OrderInterface $order, bool $compact = FALSE): array {
     $cacheability = $this->baseCacheability($order);
+    if (!$this->usesComponents()) {
+      $build = ['#theme' => 'commerce_cart_empty_page'];
+      $cacheability->applyTo($build);
+      return $build;
+    }
     $build = $this->page($order, $cacheability, TRUE, $compact);
     $cacheability->applyTo($build);
     return $build;

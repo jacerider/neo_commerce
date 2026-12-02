@@ -107,7 +107,7 @@ class CartFormAlter {
       ? NULL
       : $this->entityTypeManager->getStorage('commerce_order')->load($orderId);
     $this->alterActions($form, $settings, $wrapperId, $ajax, $order);
-    if ($order) {
+    if ($order && $this->pageBuilder->usesComponents()) {
       $this->renderAsPage($form, $view, $order);
     }
 

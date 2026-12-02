@@ -109,6 +109,42 @@ class CartPageControllerTest extends CartKernelTestBase {
   }
 
   /**
+   * Commerce's layout: /cart is Commerce's own cart page.
+   *
+   * Every cart's form view, keyed by order id, or the empty page template;
+   * the overview and the component empty state never appear.
+   */
+  public function testCommerceLayoutIsCommercesPage(): void {
+    $this->config('neo_commerce.settings')
+      ->set('cart_layout', 'commerce')
+      ->save();
+    $empty = $this->createCart('default', []);
+
+    $build = $this->controller()->page();
+    $this->assertSame('commerce_cart_empty_page', $build['empty']['#theme']);
+    $this->assertContains('session', $build['#cache']['contexts']);
+    $this->assertContains(
+      'config:neo_commerce.settings',
+      $build['#cache']['tags']
+    );
+    // /cart/{order} of an empty cart is the same template.
+    $this->assertSame(
+      'commerce_cart_empty_page',
+      $this->controller()->order($empty)['#theme']
+    );
+
+    $this->cartManager->addEntity($empty, $this->variation);
+    $catering = $this->createCart('catering', [2]);
+    $build = $this->controller()->page();
+    $this->assertArrayNotHasKey('empty', $build);
+    foreach ([$empty, $catering] as $cart) {
+      $this->assertSame('view', $build[$cart->id()]['#type']);
+      $this->assertSame('commerce_cart_form', $build[$cart->id()]['#name']);
+      $this->assertSame([$cart->id()], $build[$cart->id()]['#arguments']);
+    }
+  }
+
+  /**
    * Two carts: the overview, one card each.
    */
   public function testTwoCartsIsTheOverview(): void {

@@ -479,6 +479,30 @@ class CartResponseBuilderTest extends CartKernelTestBase {
   }
 
   /**
+   * With Commerce's layout, emptying the cart shows Commerce's empty page.
+   */
+  public function testEmptyCartWithCommerceLayout(): void {
+    $this->setSettings(['cart_layout' => 'commerce']);
+    $cart = $this->createCart([1]);
+    [$form, $formState] = $this->cartForm($cart);
+    $wrapperId = $form['#wrapper_id'];
+
+    $items = $cart->getItems();
+    $this->container->get('commerce_cart.cart_manager')
+      ->removeOrderItem($cart, reset($items));
+    $this->container->get('messenger')->deleteAll();
+    $response = $this->respondToCartForm($form, $formState);
+
+    $html = (string) $response->getCommands()[0]['data'];
+    $this->assertStringContainsString('Your shopping cart is empty', $html);
+    $this->assertStringNotContainsString('cart-page__empty', $html);
+    $this->assertStringContainsString(
+      'id="' . $wrapperId . '--messages"',
+      $html
+    );
+  }
+
+  /**
    * The refresh covers every configured preset, plus the default.
    *
    * The block picker offers every enabled preset with no access filter, so

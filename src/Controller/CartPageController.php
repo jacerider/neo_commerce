@@ -55,13 +55,17 @@ class CartPageController implements ContainerInjectionInterface {
    * Builds /cart.
    *
    * No cart with anything in it: the overview's empty state. One: that
-   * cart's page, in place. More: the overview.
+   * cart's page, in place. More: the overview. With Commerce's layout, the
+   * page Commerce itself builds.
    *
    * @return array
    *   A render array.
    */
   public function page(): array {
     $carts = $this->builder->nonEmptyCarts();
+    if (!$this->builder->usesComponents()) {
+      return $this->builder->commercePage($carts);
+    }
     $compact = $this->compact();
     if (count($carts) === 1) {
       return $this->builder->cart(reset($carts), $compact);

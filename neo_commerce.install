@@ -195,3 +195,17 @@ function neo_commerce_update_10006(): string {
   }
   return 'Added the Stripe card form appearance settings.';
 }
+
+/**
+ * Adds the cart layout setting, on the cart page components.
+ *
+ * The components have laid out every cart since 1.2.5, so that is what
+ * existing sites keep. The other choice is Drupal Commerce's default cart.
+ */
+function neo_commerce_update_10007(): string {
+  $config = \Drupal::configFactory()->getEditable('neo_commerce.settings');
+  if ($config->get('cart_layout') === NULL) {
+    $config->set('cart_layout', 'components')->save();
+  }
+  return 'Added the cart layout setting, on the cart page components.';
+}

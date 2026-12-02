@@ -50,6 +50,15 @@ Module: [web/modules/contrib/neo_commerce/](web/modules/contrib/neo_commerce/)
   Links come back as `Url`, the notice and explainer filtered to
   strong/em/a/br. `cart_copy_types` is a strict parent in
   `CommerceSettings` or a new order type's copy is dropped on save.
+- **Cart layout** (`cart_layout`: `components`, default, or `commerce`):
+  `CartPageBuilder::usesComponents()` is the one switch. With `commerce`,
+  `/cart` is `commercePage()` (Commerce's `cartPage()`: every cart's form
+  view, else `commerce_cart_empty_page`), `buildEmpty()` returns
+  `commerce_cart_empty_page` (so `/cart/{order}` and the response to
+  removing the last line match), and `CartFormAlter` skips
+  `renderAsPage()`. Ajax, labels, plus/minus and instant quantities apply in
+  both. For sites that want Commerce's cart, or style it through their own
+  Commerce templates (rhls).
 - **Compact cart**: `CartModal::isCompactRequest()` is TRUE for a dialog
   request or a post carrying the hidden `neo_cart_compact` value the compact
   cart form prints, so the modal's own ajax updates stay compact. After an
@@ -410,6 +419,7 @@ image once. Its next/prev listeners sit on the inner `<a>` of
 | "Adding to cart…" never appears | use `#disabled_on_click`; writing `data-neo-disable-message` by hand skips the `neo/disable` library |
 | Checkout button ignores a submit handler | `commerce_checkout` snapshots `$form['#submit']` when its own alter runs; this module is ordered after it on purpose |
 | A cart control is missing from the cart page | the theme copy of `cart_page` / `cart_line` dropped a slot; the slots carry the form's own elements |
+| Cart ignores the cart_page / cart_line components | `cart_layout` is `commerce` |
 | Cart page shows the totals twice | something reset `show_view_elements`; the view footer's order total is printing beside the component's summary |
 | Quantity changes need the update button | `cart_quantity_instant` off, or the form lost `data-neo-cart-instant` (no `edit_quantity` or no `actions.submit`) |
 | Cart in the modal turns full-page after a change | the hidden `neo_cart_compact` value is missing from the posted form |

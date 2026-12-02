@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\neo_commerce\Kernel;
 
+use Drupal\Core\Form\FormState;
 use Drupal\Tests\commerce_cart\Kernel\CartKernelTestBase;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -102,6 +103,7 @@ class CommerceSettingsTest extends CartKernelTestBase {
       'breadcrumb_root_label',
       'breadcrumb_root_link',
       'breadcrumb_current',
+      'cart_layout',
       'cart_page_component',
       'cart_overview_component',
       'cart_line_component',
@@ -159,6 +161,33 @@ class CommerceSettingsTest extends CartKernelTestBase {
     // Referencing a variation without the plugin-id prefix resolves too,
     // which is what a hand-written config value is likely to contain.
     $this->assertNotNull($repository->get('quote'));
+  }
+
+  /**
+   * Saving drops per-order-type copy that overrides nothing.
+   *
+   * The form shows a row per order type, and an untouched row submits every
+   * field empty. Every empty field already falls back to the default, so
+   * storing it only filled the exported config with blank rows.
+   */
+  public function testEmptyOrderTypeCopyIsNotStored(): void {
+    $settings = $this->container->get('neo_commerce.settings')->getActive();
+    $extract = new \ReflectionMethod($settings, 'extractFormValues');
+    $values = $extract->invoke($settings, [
+      'cart_copy_types' => [
+        'default' => ['title' => '', 'footnote' => '', 'checkout_label' => ''],
+        'catering' => ['title' => 'Trays', 'footnote' => ''],
+      ],
+      'checkout_copy_types' => [
+        'default' => ['title' => '', 'secure_note' => ''],
+      ],
+    ], [], new FormState());
+
+    $this->assertSame(
+      ['catering' => ['title' => 'Trays', 'footnote' => '']],
+      $values['cart_copy_types']
+    );
+    $this->assertSame([], $values['checkout_copy_types']);
   }
 
   /**

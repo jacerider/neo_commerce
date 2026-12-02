@@ -121,6 +121,13 @@ neo_commerce:
     modal_input_focus:
       type: boolean
       label: 'Focus the first input on open'
+    cart_layout:
+      type: string
+      label: 'Cart layout'
+      constraints:
+        Choice:
+          - components
+          - commerce
     cart_page_component:
       type: string
       label: 'Cart page component'

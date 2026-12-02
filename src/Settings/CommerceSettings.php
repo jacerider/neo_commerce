@@ -320,6 +320,47 @@ class CommerceSettings extends SettingsBase {
   }
 
   /**
+   * {@inheritdoc}
+   *
+   * Drops per-order-type copy that overrides nothing. The form shows a row
+   * per order type and an untouched row submits every field empty; an empty
+   * field already falls back to the default, so storing the row only fills
+   * the config with blanks.
+   */
+  protected function extractFormValues($values, array $form, FormStateInterface $form_state) {
+    foreach (['cart_copy_types', 'checkout_copy_types'] as $key) {
+      if (isset($values[$key]) && is_array($values[$key])) {
+        $values[$key] = array_filter(
+          $values[$key],
+          static fn ($row): bool => !static::isBlank($row)
+        );
+      }
+    }
+    return $values;
+  }
+
+  /**
+   * Whether a submitted value holds nothing but empty strings.
+   *
+   * @param mixed $value
+   *   The value.
+   *
+   * @return bool
+   *   TRUE when every leaf is NULL or an empty string.
+   */
+  protected static function isBlank($value): bool {
+    if (is_array($value)) {
+      foreach ($value as $item) {
+        if (!static::isBlank($item)) {
+          return FALSE;
+        }
+      }
+      return TRUE;
+    }
+    return $value === NULL || $value === '';
+  }
+
+  /**
    * Builds the cart page tab.
    *
    * @param array $form
@@ -338,7 +379,23 @@ class CommerceSettings extends SettingsBase {
     ];
     $page = &$form['cart_page'];
 
+    $page['cart_layout'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Cart layout'),
+      '#options' => [
+        'components' => $this->t('Neo cart components'),
+        'commerce' => $this->t('Drupal Commerce default'),
+      ],
+      '#description' => $this->t("<em>Neo cart components</em> lay out /cart and the cart modal with the cart page, cart line and cart overview components below. <em>Drupal Commerce default</em> shows the cart as Commerce builds it: the cart form view and, when the cart is empty, the empty cart page, both styled by the theme's own templates. The ajax updates, button labels and quantity controls on this page apply to either."),
+      '#default_value' => $this->getValue('cart_layout'),
+    ];
+    $components = [
+      'visible' => [
+        ':input[name="' . $this->fieldName($parents, 'cart_layout') . '"]' => ['value' => 'components'],
+      ],
+    ];
     $page['cart_page_component'] = [
+      '#states' => $components,
       '#type' => 'textfield',
       '#title' => $this->t('Cart page component'),
       '#description' => $this->t('Renders one cart, as <em>provider:name</em>. The theme copy takes over automatically once it is ejected.'),
@@ -346,6 +403,7 @@ class CommerceSettings extends SettingsBase {
       '#required' => TRUE,
     ];
     $page['cart_overview_component'] = [
+      '#states' => $components,
       '#type' => 'textfield',
       '#title' => $this->t('Cart overview component'),
       '#description' => $this->t('Renders the overview a shopper with more than one cart sees at /cart.'),
@@ -353,6 +411,7 @@ class CommerceSettings extends SettingsBase {
       '#required' => TRUE,
     ];
     $page['cart_line_component'] = [
+      '#states' => $components,
       '#type' => 'textfield',
       '#title' => $this->t('Cart line component'),
       '#description' => $this->t('Renders one line of a cart: image, name, price, quantity and remove.'),
@@ -366,6 +425,7 @@ class CommerceSettings extends SettingsBase {
       '#default_value' => $this->getValue('cart_quantity_instant'),
     ];
     $page['cart_overview_thumbnail_limit'] = [
+      '#states' => $components,
       '#type' => 'number',
       '#title' => $this->t('Thumbnails per cart on the overview'),
       '#description' => $this->t('Further items are counted in a "+N" chip.'),
@@ -385,6 +445,7 @@ class CommerceSettings extends SettingsBase {
       '#default_value' => $this->getValue('simple_layout_checkout'),
     ];
     $page['cart_explainer'] = [
+      '#states' => $components,
       '#type' => 'textarea',
       '#title' => $this->t('Explainer'),
       '#description' => $this->t('Shown under the carts when a shopper has more than one, for example why each checks out on its own. Allows @tags. Leave empty for none.', [
@@ -411,6 +472,7 @@ class CommerceSettings extends SettingsBase {
     ) + [
       '#type' => 'details',
       '#title' => $this->t('Overview copy'),
+      '#states' => $components,
       '#description' => $this->t('The page a shopper with more than one cart sees at /cart, the empty state when every cart is empty, and the link back to it from each cart.'),
     ];
 

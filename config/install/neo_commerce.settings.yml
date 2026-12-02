@@ -33,6 +33,7 @@ product_card_component: 'neo_commerce:product_card'
 product_image_field: field_media
 product_tagline_field: field_tagline
 product_card_options_label: 'Choose Options'
+cart_layout: components
 cart_page_component: 'neo_commerce:cart_page'
 cart_overview_component: 'neo_commerce:cart_overview'
 cart_line_component: 'neo_commerce:cart_line'

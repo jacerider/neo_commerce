@@ -403,6 +403,38 @@ class CartFormAlterTest extends CartKernelTestBase {
   }
 
   /**
+   * Commerce's layout leaves the view's output alone.
+   *
+   * The cart prints as the theme renders the view, totals included. The
+   * rest of the alter (ajax, labels) still applies.
+   */
+  public function testCommerceLayoutKeepsTheView(): void {
+    $this->setSettings([
+      'cart_layout' => 'commerce',
+      'cart_update_label' => 'Update quote request',
+    ]);
+    $order = $this->createCart([1]);
+    $request = $this->container->get('request_stack')->getCurrentRequest();
+    $request->query->set('_wrapper_format', 'drupal_modal');
+    [$form, $formState, $view] = $this->buildCartForm($order);
+    $output = $form['output'];
+
+    $this->applyAlter($form, $formState, $view);
+
+    $this->assertSame($output, $form['output']);
+    $this->assertNotFalse($form['show_view_elements']['#value'] ?? NULL);
+    $this->assertArrayNotHasKey('neo_cart_compact', $form);
+    $this->assertSame(
+      'Update quote request',
+      (string) $form['actions']['submit']['#value']
+    );
+    $this->assertSame(
+      [CartFormAlter::class, 'ajax'],
+      $form['actions']['submit']['#ajax']['callback']
+    );
+  }
+
+  /**
    * The modal gets the compact cart, and keeps it across its own updates.
    *
    * The cart opens in the modal through a dialog request; every update after

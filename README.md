@@ -191,6 +191,18 @@ overridden per order type; an empty per-type field falls back to the
 default. The overview has its own copy, and an explainer shows when a
 shopper has more than one cart.
 
+### Commerce's own cart
+
+**Cart layout** (Cart page tab) chooses who lays the cart out. **Neo cart
+components** is everything above. **Drupal Commerce default** is the cart as
+Commerce builds it: `/cart` stacks every cart's form view and an empty cart
+is the `commerce_cart_empty_page` template, in the page and in the modal
+alike, so the theme's own Commerce templates style it. Use it to keep
+Commerce's cart, or a cart a theme already styles through those templates.
+The form still updates with ajax and its buttons and quantity controls
+follow the settings; turn **Apply quantity changes immediately** off as well
+to keep the update button.
+
 ### Simple page layout
 
 **Simple page layout on cart pages** and **during checkout** (Cart page tab,
