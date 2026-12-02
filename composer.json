@@ -22,6 +22,7 @@
     "jacerider/neo": "^1",
     "jacerider/neo_settings": "^1",
     "jacerider/neo_modal": "^1",
-    "jacerider/neo_alchemist": "^2.2 || ^3"
+    "jacerider/neo_alchemist": "^2.2 || ^3",
+    "jacerider/neo_color": "^2"
   }
 }
