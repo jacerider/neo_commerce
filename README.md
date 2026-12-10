@@ -264,6 +264,12 @@ component, and the behaviour toggles — including whether the summary shows
 label ("Cart", "Quote") prints beside the icon, and whether the badge stays
 up, showing 0, on an empty cart.
 
+**Added label** (`add_to_cart_added`, empty by default) puts a word such as
+"Added ✓" on the add to cart button for 1.5 seconds after a successful add.
+Only the success response marks the button (`data-neo-cart-added`), so a
+failed add never shows it; `src/js/cart/added.ts` swaps the label in and
+back, adding `is-neo-cart-added` meanwhile for themes to style.
+
 Presets hold alternative sets of all of it, and the cart block chooses which
 preset it renders with. They are selected explicitly, never by condition, so
 adding one never changes a cart you did not point at it.

@@ -71,6 +71,7 @@ class CommerceSettingsTest extends CartKernelTestBase {
       'add_to_cart_ajax',
       'add_to_cart_message',
       'add_to_cart_success',
+      'add_to_cart_added',
       'add_to_cart_error_summary',
       'add_to_cart_guard',
       'cart_form_ajax',

@@ -241,6 +241,49 @@ class CartResponseBuilderTest extends CartKernelTestBase {
   }
 
   /**
+   * The added label is off by default: the button is left unmarked.
+   */
+  public function testLeavesButtonUnmarkedByDefault(): void {
+    $commands = $this->respondToAddToCart(
+      $this->addToCartForm(),
+      $this->passedValidation()
+    )->getCommands();
+    $this->assertStringNotContainsString(
+      'data-neo-cart-added',
+      (string) $commands[0]['data']
+    );
+  }
+
+  /**
+   * Only a successful add marks the button with the added label.
+   *
+   * A failed add must never claim to have worked, so the error path stays
+   * unmarked even with the label configured.
+   */
+  public function testMarksButtonWithAddedLabelOnSuccessOnly(): void {
+    $this->setSettings(['add_to_cart_added' => 'Added ✓']);
+
+    $commands = $this->respondToAddToCart(
+      $this->addToCartForm(),
+      $this->passedValidation()
+    )->getCommands();
+    $this->assertStringContainsString(
+      'data-neo-cart-added="Added ✓"',
+      (string) $commands[0]['data']
+    );
+
+    $form = $this->addToCartForm();
+    $commands = $this->respondToAddToCart(
+      $form,
+      $this->failedValidation($form)
+    )->getCommands();
+    $this->assertStringNotContainsString(
+      'data-neo-cart-added',
+      (string) $commands[0]['data']
+    );
+  }
+
+  /**
    * The modal opens the cart the item went into.
    *
    * With more than one cart, /cart is the overview; the shopper should see

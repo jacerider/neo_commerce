@@ -209,3 +209,14 @@ function neo_commerce_update_10007(): string {
   }
   return 'Added the cart layout setting, on the cart page components.';
 }
+
+/**
+ * Adds the added label setting, empty so the button keeps its label.
+ */
+function neo_commerce_update_10008(): string {
+  $config = \Drupal::configFactory()->getEditable('neo_commerce.settings');
+  if ($config->get('add_to_cart_added') === NULL) {
+    $config->set('add_to_cart_added', '')->save();
+  }
+  return 'Added the added label setting, off.';
+}

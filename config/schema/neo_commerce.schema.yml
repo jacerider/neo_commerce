@@ -25,6 +25,9 @@ neo_commerce:
     add_to_cart_success:
       type: string
       label: 'On success'
+    add_to_cart_added:
+      type: label
+      label: 'Added label'
     add_to_cart_error_summary:
       type: boolean
       label: 'Show an error summary above the form'

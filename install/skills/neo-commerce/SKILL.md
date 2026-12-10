@@ -216,6 +216,11 @@ All of it is at `/admin/config/neo/commerce` — button labels, the modal
 preset, icons, the component, the behaviour toggles. Nothing belongs in
 `settings.php` or in code.
 
+`add_to_cart_added` (empty = off) is the "Added ✓" flash: the success
+response marks the rebuilt button with `data-neo-cart-added`, and
+`src/js/cart/added.ts` shows that label for 1.5s, then restores the
+button's own (`is-neo-cart-added` while it shows).
+
 `cart_display` switches the summary between `text` (icon plus "2 items") and
 `badge` (icon with the bare number in a `.badge`, hidden while empty unless
 `cart_badge_empty`). `cart_show_label` prints `cart_label` beside the icon in
@@ -416,6 +421,7 @@ image once. Its next/prev listeners sit on the inner `<a>` of
 | One summary never refreshes while the others do | its `data-neo-cart` names no configured preset — the refresh matches the report against the configured list and drops what it cannot match, rather than guessing at it |
 | Modal opens with the wrong chrome | `modal_preset` names a `neo_modal` variation that does not exist — unknown presets fall back silently |
 | Button label unchanged | it is `#value` on a `#type => submit`, never `#title` |
+| "Added ✓" never shows after an add | `add_to_cart_added` is empty, or the theme's add to cart button dropped its attributes (`data-neo-cart-added` comes from the success response) |
 | "Adding to cart…" never appears | use `#disabled_on_click`; writing `data-neo-disable-message` by hand skips the `neo/disable` library |
 | Checkout button ignores a submit handler | `commerce_checkout` snapshots `$form['#submit']` when its own alter runs; this module is ordered after it on purpose |
 | A cart control is missing from the cart page | the theme copy of `cart_page` / `cart_line` dropped a slot; the slots carry the form's own elements |

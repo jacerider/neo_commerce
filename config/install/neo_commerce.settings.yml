@@ -1,6 +1,7 @@
 add_to_cart_ajax: true
 add_to_cart_message: 'Adding to cart...'
 add_to_cart_success: modal
+add_to_cart_added: ''
 add_to_cart_error_summary: true
 add_to_cart_guard: true
 cart_form_ajax: true

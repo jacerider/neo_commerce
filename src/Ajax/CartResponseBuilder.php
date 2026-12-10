@@ -126,6 +126,14 @@ class CartResponseBuilder {
       // The submit handler swapped in a fresh order item and cleared the
       // posted values so the form comes back empty and ready for another
       // add. None of that is visible unless the markup is actually replaced.
+      // Marked here rather than in the form alter, because only this branch
+      // knows the add went through: cart.ts shows the label for a moment.
+      $added = (string) $settings->getValue('add_to_cart_added');
+      if ($added !== '' && isset($form['actions']['submit'])) {
+        $submit = &$form['actions']['submit'];
+        $submit['#attributes']['data-neo-cart-added'] = $added;
+        unset($submit);
+      }
       $response->addCommand(new ReplaceCommand($wrapper, $form));
 
       foreach ($this->cartRefreshCommands() as $command) {

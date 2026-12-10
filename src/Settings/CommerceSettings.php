@@ -89,6 +89,13 @@ class CommerceSettings extends SettingsBase {
       '#default_value' => $this->getValue('add_to_cart_success'),
       '#states' => $this->visibleWhen($parents, 'add_to_cart_ajax'),
     ];
+    $form['add_to_cart']['add_to_cart_added'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Added label'),
+      '#description' => $this->t('Shown on the button for a moment once the item is in the cart, such as "Added ✓". Leave empty to keep the button label.'),
+      '#default_value' => $this->getValue('add_to_cart_added'),
+      '#states' => $this->visibleWhen($parents, 'add_to_cart_ajax'),
+    ];
     $form['add_to_cart']['add_to_cart_error_summary'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Show an error summary above the form'),
