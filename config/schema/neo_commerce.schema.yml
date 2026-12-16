@@ -344,3 +344,39 @@ neo_alchemist.neo_component_slot.related_products:
 
 commerce_checkout.commerce_checkout_flow.plugin.neo_single_page:
   type: commerce_checkout_flow_with_panes_configuration
+
+# The Commerce toolbar item. Only used when neo_toolbar is installed.
+neo_toolbar_item.settings.commerce:
+  type: neo_toolbar_item_settings
+  label: 'Commerce toolbar item settings'
+  mapping:
+    recent:
+      type: integer
+      label: 'Recent orders'
+    badge:
+      type: mapping
+      label: 'Badge'
+      mapping:
+        type:
+          type: string
+          label: 'Badge type'
+        settings:
+          type: neo_toolbar_badge.settings.[%parent.type]
+          label: 'Badge settings'
+
+neo_toolbar_badge.settings.commerce_order_count:
+  type: mapping
+  label: 'Commerce order count badge settings'
+  mapping:
+    scheme:
+      type: string
+      label: 'Badge scheme'
+    states:
+      type: sequence
+      label: 'States'
+      sequence:
+        type: string
+        label: 'State'
+    window:
+      type: integer
+      label: 'Placed within (hours)'

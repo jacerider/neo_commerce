@@ -1,6 +1,6 @@
 ---
 name: neo-commerce
-description: Configure and extend neo_commerce: the ajax cart for Drupal Commerce on Neo. Use when asked to add or tune ajax add-to-cart, open the cart in a modal or shelf after adding, place or restyle the cart summary block (the cart_quick SDC), restyle or reword the /cart page (the cart_page, cart_line and cart_overview SDCs, cart copy per order type, the multi-cart overview, /cart/{order}, the compact cart in the modal, instant quantity updates), change cart button labels ("Update cart", "Checkout") or the remove/quantity controls, make the cart form update without a page reload, refresh the cart count from your own ajax response, add or scope a neo_commerce settings variation, subscribe to AddToCartCleanKeysEvent / AddToCartResponseEvent / CartFormAlterEvent, or debug why a cart count will not update or an add-to-cart validation error is not announced. Also covers laying out products with Alchemist: binding props to the selected variation (variations > field), the product_variation_field slot, and marked re-render on variation change. Also covers the single-page checkout (the neo_single_page checkout flow, the checkout_page SDC, the Your details pane with inline log in, the Stripe Payment Element handover, live totals, Save this card, radio cards). NOT for writing payment gateway plugins, and NOT for authoring page-building components (use neo-component).
+description: Configure and extend neo_commerce: the ajax cart for Drupal Commerce on Neo. Use when asked to add or tune ajax add-to-cart, open the cart in a modal or shelf after adding, place or restyle the cart summary block (the cart_quick SDC), restyle or reword the /cart page (the cart_page, cart_line and cart_overview SDCs, cart copy per order type, the multi-cart overview, /cart/{order}, the compact cart in the modal, instant quantity updates), change cart button labels ("Update cart", "Checkout") or the remove/quantity controls, make the cart form update without a page reload, refresh the cart count from your own ajax response, add or scope a neo_commerce settings variation, subscribe to AddToCartCleanKeysEvent / AddToCartResponseEvent / CartFormAlterEvent, or debug why a cart count will not update or an add-to-cart validation error is not announced. Also covers laying out products with Alchemist: binding props to the selected variation (variations > field), the product_variation_field slot, and marked re-render on variation change. Also covers the single-page checkout (the neo_single_page checkout flow, the checkout_page SDC, the Your details pane with inline log in, the Stripe Payment Element handover, live totals, Save this card, radio cards). Also covers the Commerce neo_toolbar item (orders, products, recent orders panel) and the commerce_order_count toolbar badge. NOT for writing payment gateway plugins, and NOT for authoring page-building components (use neo-component).
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
@@ -372,6 +372,28 @@ keeps working whether or not the page reported anything.
 - `CartFormAlterEvent` — the last word on the cart form, guaranteed to run
   after neo_commerce.
 
+### The Commerce toolbar item
+
+Only when `neo_toolbar` is installed; there is no dependency, so neo_toolbar
+discovers the plugins in this module or not at all.
+
+- `src/Plugin/ToolbarItem/Commerce.php` (`commerce`): links to
+  `/admin/commerce` and builds its panel in `getElement()`: screen rows from
+  `SCREENS` (route per row, skipped when the route does not exist, each row
+  access checked), an add action per creatable product type, the recent
+  orders (`recent`, default 5, through the `neo_commerce_toolbar_orders`
+  template), then the `item:commerce` region's items. `createPlaceholder()`
+  is TRUE because the ages and the badge carry short max-ages.
+- `src/Plugin/ToolbarBadge/OrderCount.php` (`commerce_order_count`):
+  `states` (empty means all but `UNCOUNTED_STATES`) and `window` in hours
+  (0 means all time). Not access checked. Max-age runs until the oldest
+  counted order leaves the window.
+- A toolbar item saves its badge's values as validation leaves them and
+  never calls the badge's submit, so a badge cleans its values in
+  `badgeValidate()`, not `badgeSubmit()`.
+- New screen row: add its route to `SCREENS` and its label and icon to the
+  map in `screens()`.
+
 ### Wire a product type to the product page starter
 
 `product_page` ships with `neo_install: true` (ejected into the theme like
@@ -461,4 +483,7 @@ image once. Its next/prev listeners sit on the inner `<a>` of
 | `tests/src/Kernel/SinglePageCheckoutTest.php` | flow, save, option sync, redraws, decorator scope, log in, save card |
 | `tests/src/Nightwatch/Tests/singlePageCheckoutTest.js` | the Stripe path against a running site |
 | `tests/src/Unit/AjaxFormErrorsTest.php` | the ARIA walker |
+| `src/Plugin/ToolbarItem/Commerce.php` | the `commerce` toolbar item and its panel |
+| `src/Plugin/ToolbarBadge/OrderCount.php` | the `commerce_order_count` badge |
+| `tests/src/Kernel/CommerceToolbarItemTest.php`, `OrderCountBadgeTest.php` | panel rows, access, recent orders; badge states, window, max-age, form values |
 | `tests/src/Kernel/` | settings schema, cart summary build and cacheability |

@@ -255,6 +255,34 @@ quantity controls press.
 All of these fail silently, which is why they are called out here and in
 the twig.
 
+## The Commerce toolbar item
+
+With `neo_toolbar` installed, the toolbar gains a **Commerce** item
+(`commerce` plugin). It links to `/admin/commerce` and opens a side panel
+holding:
+
+- rows for Orders, Products, Promotions and Stores, each shown only when the
+  user can open that screen and its module is installed;
+- an add action per product type the user may create ("Add Gift card"), or a
+  single "Add product" when there is one;
+- the latest placed orders (5 by default, 0 hides them): number, customer,
+  total and age, with a link to all orders;
+- whatever a site places in the item's own region (`item:commerce`), as with
+  the User item.
+
+The item shows to anyone who can open the orders or the products list.
+
+Its badge, on the item and on the Orders row, is the
+`commerce_order_count` badge plugin, usable on any toolbar item. It counts
+orders in the chosen states (every state but draft and canceled when none are
+chosen) placed in the last N hours (24 by default, 0 for all time). A count
+of 0 shows no badge. The count is not access checked, so put it on items only
+order managers see. It is cached until an order is saved or the oldest
+counted order leaves the window.
+
+The item renders as its own placeholder, so the ages in the order list and
+the badge's window never hold the rest of the toolbar's cache to them.
+
 ## Settings
 
 Everything the cart renders is at **Configuration → Neo → Commerce**
@@ -284,7 +312,8 @@ Also for `checkout_page`: every slot printed once, the summary toggle's
 
 Drupal 11, Commerce 3.3+ (`commerce_cart`, `commerce_order`,
 `commerce_product`), and `neo`, `neo_settings`, `neo_modal` and
-`neo_alchemist`.
+`neo_alchemist`. `neo_toolbar` is optional: the toolbar item and badge exist
+only when it is installed.
 
 ## Notes
 

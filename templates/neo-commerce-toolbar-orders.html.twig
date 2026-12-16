@@ -1,0 +1,39 @@
+{#
+/**
+ * @file
+ * The recent orders in the Commerce toolbar panel.
+ *
+ * Available variables:
+ * - title: The section heading.
+ * - orders: The orders, newest first. Each has:
+ *   - number: The order number.
+ *   - customer: The billing name, or the order email.
+ *   - total: The formatted order total.
+ *   - age: How long ago the order was placed.
+ *   - url: The order's page.
+ * - all_url: The orders list.
+ * - all_label: The text of the link to the orders list.
+ *
+ * @ingroup themeable
+ */
+#}
+<div class="neo-commerce-toolbar-orders flex flex-col gap-1 px-4 pt-2">
+  <h3 class="px-3 py-1 text-xs font-bold uppercase tracking-wide text-neutral-500">{{ title }}</h3>
+  <ul class="flex flex-col gap-1">
+    {% for order in orders %}
+      <li>
+        <a href="{{ order.url }}" class="flex flex-col gap-0.5 rounded-xl px-3 py-2 hover:bg-neutral-100 hover:text-neutral-100-content focus:outline-2 focus:outline-primary-500">
+          <span class="flex items-baseline justify-between gap-2 text-sm font-bold">
+            <span>#{{ order.number }}</span>
+            <span class="whitespace-nowrap">{{ order.total }}</span>
+          </span>
+          <span class="flex items-baseline justify-between gap-2 text-xs text-neutral-500">
+            <span class="truncate">{{ order.customer }}</span>
+            <span class="whitespace-nowrap">{{ order.age }}</span>
+          </span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+  <a href="{{ all_url }}" class="px-3 py-1 text-sm font-bold text-primary-500 hover:underline">{{ all_label }}</a>
+</div>
