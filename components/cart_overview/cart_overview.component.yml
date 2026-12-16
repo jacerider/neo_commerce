@@ -73,18 +73,18 @@ props:
           view_url:
             type: string
       examples:
-        - - title: Market
-            count: 3
-            count_text: '3 items'
-            subtotal: '$69.50'
-            notice: ''
-            notice_icon: ''
-            thumbnails: []
-            more: 0
-            continue_label: 'Continue shopping'
-            continue_url: '/'
-            view_label: 'View cart'
-            view_url: '/cart/1'
+        - title: Market
+          count: 3
+          count_text: '3 items'
+          subtotal: '$69.50'
+          notice: ''
+          notice_icon: ''
+          thumbnails: []
+          more: 0
+          continue_label: 'Continue shopping'
+          continue_url: '/'
+          view_label: 'View cart'
+          view_url: '/cart/1'
     compact:
       type: boolean
       title: Compact
