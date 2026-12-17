@@ -514,7 +514,8 @@ class CheckoutResponseBuilder {
     if ($total !== '') {
       $response->addCommand(new HtmlCommand(
         '#neo-checkout-total-live',
-        ['#plain_text' => $this->t('Order total: @total', ['@total' => $total])]
+        // Markup: @ escapes the total already, and #plain_text would again.
+        ['#markup' => $this->t('Order total: @total', ['@total' => $total])]
       ));
     }
   }
